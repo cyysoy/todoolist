@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>To-Do App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Landing Page Styles */
+        .landing-page {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #6dd5ed, #2193b0);
+            background-size: 400% 400%;
+            animation: gradientMove 10s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+        }
+
+        .card h1 {
+            font-size: 40px;
+            margin-bottom: 15px;
+        }
+
+        .card p {
+            margin-bottom: 25px;
+            font-size: 18px;
+        }
+
+        .start-btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 30px;
+            background: white;
+            color: #333;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: scale(1.1);
+            background: #f4f4f4;
+        }
+
+        /* Floating checklist icons */
+        .floating {
+            position: absolute;
+            font-size: 30px;
+            animation: float 6s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-30px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .f1 { top: 10%; left: 20%; animation-delay: 0s; }
+        .f2 { top: 70%; left: 80%; animation-delay: 2s; }
+        .f3 { top: 30%; left: 70%; animation-delay: 4s; }
+        .f4 { top: 80%; left: 10%; animation-delay: 1s; }
+
+        /* App Page Styles */
+        .app-page {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #6dd5ed, #2193b0);
+            background-size: 400% 400%;
+            animation: gradientMove 10s ease infinite;
+            display: none;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+            overflow: auto;
+            padding: 20px;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .app-page.active {
+            display: flex;
+        }
+
+        .todo-container {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            padding: 30px;
+            width: 350px;
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            color: white;
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .back-btn:hover {
+            background: #764ba2;
+        }
+
+        .todo-container h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: white;
+            font-size: 28px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+
+        input::placeholder {
+            color: #999;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .add-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #218838;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .completed {
+            text-decoration: line-through;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .delete-btn {
+            background: red;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: darkred;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Landing Page -->
+<div id="landingPage" class="landing-page">
+    <div class="floating f1">✔️</div>
+    <div class="floating f2">📝</div>
+    <div class="floating f3">📌</div>
+    <div class="floating f4">✅</div>
+
+    <div class="card">
+        <h1>My Creative To-Do App</h1>
+        <p>Organize your tasks beautifully & boost productivity 🚀</p>
+        <button class="start-btn" onclick="goToApp()">Start Planning</button>
+    </div>
+</div>
+
+<!-- App Page -->
+<div id="appPage" class="app-page">
+    <button class="back-btn" onclick="goToLanding()">← Back to Home</button>
+
+    <div class="todo-container">
+        <h2>To-Do List</h2>
+
+        <div class="input-group">
+            <input type="text" id="taskInput" placeholder="Enter new task">
+            <button class="add-btn" onclick="addTask()">Add</button>
+        </div>
+
+        <ul id="taskList"></ul>
+    </div>
+</div>
+
+<script>
+    function goToApp() {
+        document.getElementById("landingPage").style.display = "none";
+        document.getElementById("appPage").classList.add("active");
+    }
+
+    function goToLanding() {
+        document.getElementById("landingPage").style.display = "flex";
+        document.getElementById("appPage").classList.remove("active");
+    }
+
+    function addTask() {
+        const input = document.getElementById("taskInput");
+        const taskText = input.value.trim();
+
+        if (taskText === "") {
+            alert("Please enter a task!");
+            return;
+        }
+
+        const li = document.createElement("li");
+
+        const span = document.createElement("span");
+        span.textContent = taskText;
+        span.onclick = function () {
+            span.classList.toggle("completed");
+        };
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "delete-btn";
+        deleteBtn.onclick = function () {
+            li.remove();
+        };
+
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+
+        document.getElementById("taskList").appendChild(li);
+
+        input.value = "";
+    }
+
+    // Allow adding tasks with Enter key
+    document.addEventListener("DOMContentLoaded", function() {
+        document.getElementById("taskInput").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") {
+                addTask();
+            }
+        });
+    });
+</script>
+
+</body>
+</html>
